@@ -22,13 +22,15 @@ function element() {
 }
 const find = (node, id) => !node || typeof node !== "object" ? null : node.key === id ? node : node.items.map(c => find(c, id)).find(Boolean) ?? null;
 
-const state = {}, calls = [];
-let sidebar;
+const state = {}, calls = [], scrolled = [];
+let sidebar, tabList = [];
 const env = {
   View: class {}, div: element, h_flex: element, svg: element, image: element,
+  ScrollHandle: { new: () => ({ scroll_to_item: (i) => scrolled.push(i) }) },
   theme: () => new Proxy({}, { get: () => "#000" }), settings: () => ({ zoom: 1 }), window: () => ({ platform: "macos" }),
   layout: () => ({ id: "root", children: [sidebar] }), shared: (k) => state[k],
-  run: (name, args) => calls.push([name, JSON.parse(JSON.stringify(args))]), spaces: () => [], panes: () => [], focused: () => null,
+  run: (name, args) => calls.push([name, JSON.parse(JSON.stringify(args))]),
+  spaces: () => [{ id: "s1", active: true, tabs: tabList }], panes: () => [], focused: () => null,
   openOverlay() {}, exec() {}, nextCommand: () => new Promise(() => {}),
   localStorage: { getItem: () => null, setItem() {} },
 };
@@ -63,5 +65,25 @@ calls.length = 0;
 delete state["sidebar.width"];
 tabs.render();
 assert.equal(calls[0][1].px, 268);
+
+// The strip follows the active tab: selecting one from outside the bar (sidebar, tab.select)
+// scrolls it into view once, and a re-render with the same tab active leaves the strip alone.
+calls.length = 0;
+sidebar = { id: "sidebar", hidden: true, size: { px: 268 } };
+const many = (active) => Array.from({ length: 8 }, (_, i) => ({ id: `t${i}`, name: `tab ${i}`, named: true, active: i === active }));
+tabList = many(0);
+let strip = find(tabs.render(), "tab-scroll");
+assert.ok(strip.style.track_scroll, "the strip holds the scroll handle");
+assert.deepEqual(scrolled, [0]);
+tabList = many(7);
+strip = find(tabs.render(), "tab-scroll");
+assert.deepEqual(scrolled, [0, 7], "selecting the last tab scrolls to it");
+tabs.render();
+assert.deepEqual(scrolled, [0, 7], "same active tab: no scroll");
+// The strip resizing (window, sidebar, panel) keeps the active tab in view.
+let notified = 0;
+strip.handlers.on_size_change({}, { notify: () => notified++ });
+assert.deepEqual(scrolled, [0, 7, 7]);
+assert.equal(notified, 1);
 
 console.log("my-tabs: ok");
