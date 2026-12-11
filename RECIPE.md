@@ -4,8 +4,8 @@ A Herdr layout after the Orca desktop app: a left sidebar of projects with their
 under them and each one's agents and sub-agents nested under that, spaces you can put to sleep and
 wake, branch/issue/PR badges and a hover card per worktree; tabs as pills with a run button;
 framed panes with headers; a hideable right panel with Files and Git changes; and a status bar with
-Claude/Codex usage limits and live ports. GitHub issues and PRs open in-app, and new worktrees come
-from a branch, an issue, a PR or a new name.
+Claude/Codex/Antigravity usage limits and live ports. GitHub issues and PRs open in-app, and new
+worktrees come from a branch, an issue, a PR or a new name.
 
 ![Orca](preview.png)
 
@@ -39,9 +39,10 @@ at 12,16 over the sidebar. The root background is `canvas`; terminals have 14×1
   and split/zoom/close on the right.
 - **Right panel** (368px, 280–900, hidden until toggled): a stack of **Files** (`files-open-with`)
   and **Changes** (munza's `better-changes`, installed separately).
-- **Status bar** (28px): Claude Code / Codex usage windows (`usage-limits`, left), commands and the
-  machine (`my-status`), a **resource meter** (`resources`, 150px: activity icon, `CPU 12% · 3.8 GB`)
-  and a **live ports** count button (`live-ports`, 64px).
+- **Status bar** (28px): Claude Code / Codex / Antigravity usage windows (`usage-limits`, left;
+  Antigravity shows a 5-hour and a weekly window per model group, e.g. `Gemini 5h`,
+  `Claude/GPT wk`), commands and the machine (`my-status`), a **resource meter** (`resources`,
+  150px: activity icon, `CPU 12% · 3.8 GB`) and a **live ports** count button (`live-ports`, 64px).
 - A 0px block runs `hibernate` (draws nothing; its dialogs are overlays).
 - A 0px block runs `desktop-notifications` (draws nothing).
 
@@ -191,9 +192,10 @@ Project settings, Excalidraw (cmd-shift-e), Open in VS Code (cmd-g) and context 
   `projects.location`, `files-open-with.tabs`,
   `better-changes.*`. Git config: `branch.<b>.herdr-issue` / `herdr-pr` = `owner/repo#N`.
 - Programs: `git`, `gh` (logged in), `curl` (avatars), `osascript`/`pbcopy`/`open` on macOS,
-  `claude` / `codex` CLIs for usage limits and resuming, `lsof` for ports and Codex sessions,
-  `ps` / `sysctl` / `kill` / `pgrep` for the resource meter and sleeping, `terminal-notifier` if
-  installed, `code` for VS Code, `herdr-automations`, `hc` and `herdr-app`.
+  `claude` / `codex` CLIs for usage limits and resuming, `agy usage --json` for Antigravity's quota,
+  `lsof` for ports and Codex sessions, `ps` / `sysctl` / `kill` / `pgrep` for the resource meter
+  and sleeping, `terminal-notifier` if installed, `code` for VS Code, `herdr-automations`, `hc`
+  and `herdr-app`.
 
 ## Watch out
 
@@ -233,6 +235,8 @@ Project settings, Excalidraw (cmd-shift-e), Open in VS Code (cmd-g) and context 
 - The code view tags `//`, `/*` and string quotes as `punctuation`, which beats `comment`, and
   only the documented syntax names take effect; so comments and punctuation share one gray
   (`#8b949e` dark, `#6e7781` light) or a comment's slashes would differ from its text.
+- Antigravity's usage comes from the `agy` CLI only: the IDE's `antigravity` command would open
+  a window. `agy` reports the fraction *remaining* per bucket; the mod stores percent used.
 - The hover card is a `window` overlay (doesn't take the keyboard); worktree badges need `gh`.
 - Remote machines: prefill falls back to the clipboard; media and watchers are local-only.
 - `herdr.yaml` / `orca.yaml` are parsed only for `scripts.setup` (one line, or a `|` / `>` block),
