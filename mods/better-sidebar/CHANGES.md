@@ -1,5 +1,13 @@
 # Changes in this copy
 
+## Child menus, 2026-12-13
+
+- `views/agents.js`: opens child-agent choices from right-clicks on agent, rail, and child rows.
+- `views/space-agents.js`: adds the same menu to inline agent and child rows.
+- `views/spaces.js`: routes space and worktree menus to `my-new-menu` with `view: "context-menu"`.
+
+## Earlier Orca changes
+
 This mod is Better Sidebar 3.0.0 from [munza/herdr-mods](https://github.com/munza/herdr-mods)
 (Apache-2.0, see `licenses/` and `THIRD_PARTY.md` at the repository root), modified for the Orca layout.
 
