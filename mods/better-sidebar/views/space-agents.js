@@ -1,10 +1,11 @@
+// Modified 2026-12-13: add child-agent context menus to inline rows.
 // Agents drawn inside the spaces list: each space's agents under its row, their
 // sub-agents nested below on tree lines. Shares its look with views/agents.js.
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { agents, terminals, focused, spaces, run, shared, setShared } from "herdr";
 import { TEXT, Icon } from "./ui.js";
-import { RANK, kidStatus, duration, icon, agentLabel, statusMark } from "./agents.js";
+import { RANK, kidStatus, duration, icon, agentLabel, statusMark, openAgentMenu } from "./agents.js";
 
 // Spaces drawing agents inline; the footer and the spaces header read and set it.
 export const INLINE_KEY = "better-sidebar.inline-agents";
@@ -172,6 +173,7 @@ export class SpaceAgents {
       .when(a.focused, (el) => el.bg(t.raised))
       .hover((s) => s.bg(t.hover))
       .on_click(() => run("pane.focus", { pane: a.pane }))
+      .on_mouse_down("right", (_e, cx) => openAgentMenu(a.address, cx))
       .when(Boolean(pic), (el) => el.child(pic))
       .child(div().flex_1().min_w(0).truncate().text_size(12.5).text_color(idle ? t.muted : t.foreground).child(this.name(a)))
       .when(subs.length > 0, (el) => el.child(this.foldButton(a, subs, t)))
@@ -226,6 +228,7 @@ export class SpaceAgents {
       .when(on, (el) => el.bg(t.raised))
       .hover((x) => x.bg(t.hover))
       .on_click(() => this.open(k.address))
+      .on_mouse_down("right", (_e, cx) => openAgentMenu(k.address, cx))
       .children(s.lines.map((l) => this.line(l, t)))
       .when(Boolean(pic), (el) => el.child(div().flex_none().mr(7).opacity(0.85).child(pic)))
       .child(div().flex_1().min_w(0).truncate().text_size(TEXT.small)

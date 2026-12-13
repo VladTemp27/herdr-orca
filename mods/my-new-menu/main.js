@@ -1,6 +1,8 @@
-import { View, div, svg, image } from "gpui-kit";
+import { div, svg, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { theme, spaces, panes, knownAgents, run, openOverlay, closeOverlay, props, window, keys, shared, setShared } from "herdr";
+
+import Menu from "./menu.js";
 
 // The last agents each machine reported, shown at once while knownAgents() checks again.
 const KNOWN = "new-menu.agents";
@@ -22,8 +24,9 @@ function shortcut(name) {
   }).join(" ");
 }
 
-export default class NewMenu extends View {
+export default class NewMenu extends Menu {
   init(_props, cx) {
+    if (props()?.view === "context-menu") return super.init(_props, cx);
     const machine = spaces().find(s => s.active)?.machine;
     const where = machine ?? "";
     this.agents = shared(KNOWN)?.[where] ?? [];
@@ -45,7 +48,8 @@ export default class NewMenu extends View {
       .on_click(() => { if (enabled) { closeOverlay(props().overlay); action(); } })
       .child(icon).child(div().flex_1().child(name)).child(div().text_size(11).text_color(t.dim).child(hint));
   }
-  render() {
+  render(cx) {
+    if (props()?.view === "context-menu") return super.render(cx);
     const t = theme();
     const space = spaces().find(s => s.active);
     const installed = this.agents.filter(a => a.installed);

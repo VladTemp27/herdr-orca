@@ -66,7 +66,15 @@ Project settings, Excalidraw (cmd-shift-e), Open in VS Code (cmd-g) and context 
   parent, so it can't get past one. The
   footer's orange "N need you" goes to the first agent that needs you. The collapsed rail shows no
   agent rows, only each space's status.
-- **Spaces**: click selects, drag reorders within a machine, right-click opens `my-menu`.
+- **Spaces**: click selects, drag reorders within a machine, right-click opens `my-new-menu`
+  with `view: "context-menu"`, retaining Rename, notes, folder moves, Sleep/Wake and close actions.
+- **Child agents**: right-click an inline agent, nested child, or an agent in the separate panel
+  to pick an installed agent directly under **New child**. The clicked terminal is the parent,
+  even when another terminal has focus. A space/worktree menu uses its focused live terminal,
+  or its first live terminal; without one it shows **No live parent terminal**. Children use the
+  parent's working folder and machine, with machine-local core IDs for remote launches.
+  Choices are disabled during launch; failures stay visible and success closes the menu.
+  Up/Down select, Enter launches, and Escape closes. The tab bar and agent status behavior are unchanged.
 - **Folders**: any space or repo (a repo with its worktrees) can be filed. Drag it onto a folder
   header (highlighted; a folded one opens after 650ms), beside a row in another folder (it moves
   and joins that folder), onto the dashed "Drop here to take it out of its folder" or "Drop to make
@@ -171,7 +179,7 @@ Project settings, Excalidraw (cmd-shift-e), Open in VS Code (cmd-g) and context 
 - `better-sidebar` (munza's Better Sidebar, modified; views by `props.view`: spaces, `agents`,
   `footer`, `panel-toggle`, `card`, `groups`, `note`; `views/space-agents.js` draws agents in the spaces
   list from `agents()` and `terminals()` (`parent`), reusing the Agents panel's helpers), `my-tabs`, `my-pane`, `my-status`, `my-menu`
-  (terminal and space menus; `terminal_menu: "my-menu"`), `my-new-menu`, `my-worktree` (remove
+  (terminal menus; `terminal_menu: "my-menu"`), `my-new-menu` (New menu and sidebar context menus), `my-worktree` (remove
   confirm): modified clones of Herdr's mods.
 - `issues` (table, viewer, `projects.js`, `pr.js`, `start.js`, `prefill.sh`), `new-worktree` (dialog, `git.js`,
   `hooks.js`), `project-settings` (with the same `hooks.js`: keep the two copies identical),
@@ -197,6 +205,13 @@ Project settings, Excalidraw (cmd-shift-e), Open in VS Code (cmd-g) and context 
 
 ## Watch out
 
+- Child menus need `terminals()`, `knownAgents()` and `hc` in mods, and a core supporting
+  `hc run --parent`. The originating implementation was tested with Herdr Desktop 0.1.21 and
+  herdr-core 0.1.23; remote machines also need a compatible core and installed agent programs.
+  Opening a menu only discovers agents; choosing one starts its command via `hc run --bg`.
+- Module imports stay inside each mod folder. `my-new-menu/menu.js` adapts `my-menu/main.js`
+  so sidebar menus can use `child.js` without a cross-mod import. Keep shared space actions in
+  the two menu implementations in sync; terminal pane/tab menus continue to use `my-menu`.
 - Popups default to "the pointer", which Herdr doesn't track over dialogs: anchor them from the
   pressed control's `bounds` (as `issues` does).
 - `hc wait <your own terminal>` doesn't honour `--timeout`; don't use it to sleep.
@@ -241,6 +256,12 @@ Project settings, Excalidraw (cmd-shift-e), Open in VS Code (cmd-g) and context 
 
 ## Done when
 
+- With Node.js 22 or later, `npm test` passes the child-target, menu and sidebar behavior tests.
+  They mock Herdr/GPUI APIs and do not replace live integration testing.
+- Right-click a nonfocused agent and create a child; repeat for a nested child, a remote parent,
+  and a space/worktree in another tab. Each child belongs to the intended parent and machine.
+  Stop a parent after opening its menu: launch must fail visibly without falling back to focus.
+  Repeated clicks must create only one child, and existing space and terminal menu actions still work.
 - `herdr-app check` passes for every mod, `layout.switch {"name":"orca"}` shows it, and
   `herdr-app status` lists no errors.
 - A repo row shows ⌄ ⋯ + on hover; + opens Create worktree on that repo.

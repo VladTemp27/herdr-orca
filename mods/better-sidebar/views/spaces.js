@@ -1,3 +1,4 @@
+// Modified 2026-12-13: use child-capable menus for space and worktree rows.
 // The spaces list: the branch and PR status under each name, nested worktrees.
 // Repository facts follow each space's first terminal.
 import { div, image } from "gpui-kit";
@@ -464,11 +465,11 @@ export class Spaces {
   menu(w) {
     // A popup is as tall as its items; height is only the most.
     openOverlay({
-      mod: "my-menu",
+      mod: "my-new-menu",
       kind: "popup",
-      width: 200,
-      height: 300,
-      props: { tab: "space", target: { id: w.id } },
+      width: 260,
+      height: 560,
+      props: { view: "context-menu", tab: "space", target: { id: w.id } },
     });
   }
 

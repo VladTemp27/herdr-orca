@@ -1,3 +1,4 @@
+// Modified 2026-12-13: add child-agent context menus to agent and child rows.
 // Adapted from Herdr's shipped agents mod, with grouping by main space and by
 // name prefix. Agents in grouped or priority views; parents take their most urgent sub-agent's place.
 // A viewed done agent stays in Done until left.
@@ -11,6 +12,7 @@ import {
   focused,
   spaces,
   run,
+  openOverlay,
   theme,
   shared,
   setShared,
@@ -20,6 +22,12 @@ import {
 } from "herdr";
 import { findNode, hasSpacesView } from "./find-node.js";
 import { TEXT, Icon, IconButton, GroupHeader, Menu, MenuLabel, MenuOption } from "./ui.js";
+
+export function openAgentMenu(terminal, cx) {
+  cx.stop_propagation();
+  openOverlay({ mod: "my-new-menu", kind: "popup", width: 260, height: 560,
+    props: { view: "context-menu", tab: "agent", target: { terminal } } });
+}
 
 // The sidebar's rail goes by its width, not a flag: dragging its edge narrows it too.
 const narrow = () => (findNode(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
@@ -346,6 +354,7 @@ export class Agents {
       .when(on, (el) => el.bg(t.raised))
       .hover((s) => s.bg(t.hover))
       .on_click(() => this.peek(k.address))
+      .on_mouse_down("right", (_e, cx) => openAgentMenu(k.address, cx))
       .children(
         s.lines.map((l) =>
           div()
@@ -570,6 +579,7 @@ export class Agents {
       .gap(4)
       .hover((s) => s.bg(t.hover))
       .on_click(() => run("pane.focus", { pane: a.pane }))
+      .on_mouse_down("right", (_e, cx) => openAgentMenu(a.address, cx))
       .child(
         div()
           .flex_1()
@@ -612,6 +622,7 @@ export class Agents {
         cx.notify();
       })
       .on_click(() => run("pane.focus", { pane: a.pane }))
+      .on_mouse_down("right", (_e, cx) => openAgentMenu(a.address, cx))
       .when(Boolean(pic), (el) => el.child(this.agentIcon(a, pic, subs)))
       .child(this.agentName(a, view, t))
       .when(Boolean(machine), (el) =>
