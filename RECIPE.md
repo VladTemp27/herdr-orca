@@ -26,7 +26,7 @@ at 12,16 over the sidebar. The root background is `canvas`; terminals have 14×1
     plug icon when it has live ports, the linked issue (green circle `#243`, purple when closed) and
     its PR (state icon `#453`, green open, red closed/failed, purple merged, grey draft).
     Under each space or worktree, its **agents** (26px rows lined up with its name: program icon,
-    tab name, time in this state, status) and their **sub-agents** (24px rows on tree lines, any
+    `program · session title`, time in this state, status) and their **sub-agents** (24px rows on tree lines, any
     depth). The header's **Agents** switch (bot icon) turns this on, the default.
   - **Agents** panel (`better-sidebar`, `view: agents`): hidden while agents show in spaces; the
     Agents switch off brings it back. A footer (`view: footer`): Settings, "3 agents · 2 need you"
@@ -247,6 +247,9 @@ Project settings, Excalidraw (cmd-shift-e), Open in VS Code (cmd-g) and context 
 - An agent shows under its space or worktree; `hc run -- sleep 60` from that agent shows a nested
   row on a tree line under it; folding the repo row hides both and its second line counts them;
   turning the Agents switch off shows the Agents panel.
+- An agent row reads `Codex · <session name>`: OpenCode's `OC | ` and Codex's trailing
+  ` | <project>` are dropped, and the program alone shows when the agent has no title. Two agents
+  sharing one tab show their own titles; a tab someone named keeps its name.
 - Picking a remote-only branch creates a tracking worktree and a space; a picked issue fills
   `dev/feat/N` and its title; pressing ⌘↵ twice makes one space.
 - A repo with `scripts: setup: echo $HERDR_WORKTREE_PATH` in its `herdr.yaml` (or a local script in
