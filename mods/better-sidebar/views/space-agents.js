@@ -4,7 +4,7 @@ import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { agents, terminals, focused, spaces, run, shared, setShared } from "herdr";
 import { TEXT, Icon } from "./ui.js";
-import { RANK, kidStatus, duration, icon, agentLabel, statusMark } from "./agents.js";
+import { RANK, kidStatus, duration, icon, agentLabel, statusMark, withProgram } from "./agents.js";
 
 // Spaces drawing agents inline; the footer and the spaces header read and set it.
 export const INLINE_KEY = "better-sidebar.inline-agents";
@@ -151,8 +151,7 @@ export class SpaceAgents {
   }
 
   name(a) {
-    const label = this.label(a);
-    return /^\d+$/.test(label) ? a.program?.name || label : label;
+    return withProgram(a, this.label(a));
   }
 
   agentRow(a, subs, t, indent) {

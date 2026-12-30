@@ -43,17 +43,50 @@ export function lead(tab, all = panes()) {
   return mine.find((p) => p.program?.agent) ?? mine.find((p) => p.focused) ?? mine[0];
 }
 
+// A pane's live title as a session name: OpenCode's "OC | " and Pi's "π - " marks gone,
+// and Codex's " | <project>" gone when it only repeats the row's space or folder.
+function sessionTitle(l, space) {
+  let live = clean(l?.title);
+  live = live.replace(/^OC \| /u, "").replace(/^π - /u, "");
+  const folder = (l?.cwd ?? "").split(/[\\/]/).pop();
+  const parts = live.split(" | ");
+  if (parts.length === 2 && (parts[1] === space || parts[1] === folder)) live = parts[0];
+  else if (folder && live.endsWith(` - ${folder}`)) live = live.slice(0, -folder.length - 3);
+  return { live: live.trim(), folder };
+}
+
+// The pane's live title when it tells something, else "".
+function tellingTitle(l, space) {
+  const prog = l?.program?.name;
+  const { live, folder } = sessionTitle(l, space);
+  if (
+    !live ||
+    live === prog ||
+    /^[~/]|^[A-Za-z]:\\/.test(live) ||
+    live.includes("@") ||
+    live.toLowerCase() === l?.program?.key ||
+    live === folder ||
+    live === space
+  )
+    return "";
+  return live;
+}
+
 export function title(tab, l) {
   const prog = l?.program?.name;
-  const live = clean(l?.title);
-  const telling =
-    live &&
-    live !== prog &&
-    !/^[~/]|^[A-Za-z]:\\/.test(live) &&
-    !live.includes("@") &&
-    live.toLowerCase() !== l?.program?.key;
-  return tab.name === prog && telling ? live : tab.name;
+  const live = tellingTitle(l, tab?.space);
+  // A tab nobody named (an automatic number) takes the agent's title; one someone named keeps it.
+  return live && (!tab?.named || tab.name === prog) ? live : (tab?.name ?? live);
 }
+
+// What a row calls an agent: "OpenCode · Fix flaky login test". Without a title that tells
+// something (an automatic tab number, the program again), the program alone.
+export function withProgram(a, more) {
+  return more && !/^\d+$/.test(more) && more !== a.program?.name
+    ? `${a.program?.name} · ${more}`
+    : a.program?.name || more || "";
+}
+
 export const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
 // A sub-agent without a pane isn't in agents(): its raw word, error counting as
 // blocked. It's never done: it reports to its parent, and the parent's done is the news.
@@ -120,12 +153,19 @@ export function icon(p, size, color) {
     : image(p.icon).w(size).h(size).flex_none();
 }
 
-// What a row calls an agent: its tab's title, or failing that its own.
+// What a row calls an agent: its own title, or failing that its tab's.
 export function agentLabel() {
-  const tabs = spaces().flatMap((s) => s.tabs);
+  const tabs = new Map(
+    spaces().flatMap((s) => s.tabs.map((tab) => [tab.id, { ...tab, space: s.name }])),
+  );
+  const all = panes();
   return (a) => {
-    const tab = tabs.find((candidate) => candidate.id === a.tab);
-    return tab ? title(tab, lead(tab)) : a.title || a.program?.name || "";
+    const tab = tabs.get(a.tab);
+    // Agents sharing a tab each go by their own title; one without a telling title takes its tab's.
+    const own = all.find((p) => p.terminal === a.address);
+    const live = tellingTitle(own ?? a, tab?.space);
+    if (live) return live;
+    return tab ? title(tab, lead(tab, all)) : withProgram(a, sessionTitle(a, a.space_name).live);
   };
 }
 
@@ -647,12 +687,13 @@ export class Agents {
   // Under a space header the space goes without saying; an automatic tab number
   // says nothing. Without one above (priority, pinned) the row names its space.
   agentName(a, view, t) {
-    const more = view.details.get(a.address);
+    // The detail after the space: "OpenCode · <title>", as the spaces list draws it.
+    const more = withProgram(a, view.details.get(a.address));
     const label = view.label(a);
     const namesSpace = view.sort.id !== "grouped" || this.pins.includes(a.address);
     const name = namesSpace
       ? a.space_name || label
-      : (more ?? (/^\d+$/.test(label) ? a.program?.name || label : label));
+      : (more || (/^\d+$/.test(label) ? a.program?.name || label : label));
     const idle = a.status === "idle" && !a.focused;
     return h_flex()
       .flex_1()
