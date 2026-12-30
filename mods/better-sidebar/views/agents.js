@@ -43,16 +43,25 @@ export function lead(tab, all = panes()) {
   return mine.find((p) => p.program?.agent) ?? mine.find((p) => p.focused) ?? mine[0];
 }
 
+// The pane's live title when it tells something, else "".
+function tellingTitle(l) {
+  const live = clean(l?.title);
+  if (
+    !live ||
+    live === l?.program?.name ||
+    /^[~/]|^[A-Za-z]:\\/.test(live) ||
+    live.includes("@") ||
+    live.toLowerCase() === l?.program?.key
+  )
+    return "";
+  return live;
+}
+
 export function title(tab, l) {
   const prog = l?.program?.name;
-  const live = clean(l?.title);
-  const telling =
-    live &&
-    live !== prog &&
-    !/^[~/]|^[A-Za-z]:\\/.test(live) &&
-    !live.includes("@") &&
-    live.toLowerCase() !== l?.program?.key;
-  return tab.name === prog && telling ? live : tab.name;
+  const live = tellingTitle(l);
+  // A tab nobody named (an automatic number) takes the agent's title; one someone named keeps it.
+  return live && (!tab.named || tab.name === prog) ? live : tab.name;
 }
 export const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
 // A sub-agent without a pane isn't in agents(): its raw word, error counting as
@@ -120,12 +129,17 @@ export function icon(p, size, color) {
     : image(p.icon).w(size).h(size).flex_none();
 }
 
-// What a row calls an agent: its tab's title, or failing that its own.
+// What a row calls an agent: its own title, or failing that its tab's.
 export function agentLabel() {
-  const tabs = spaces().flatMap((s) => s.tabs);
+  const tabs = new Map(spaces().flatMap((s) => s.tabs.map((tab) => [tab.id, tab])));
+  const all = panes();
   return (a) => {
-    const tab = tabs.find((candidate) => candidate.id === a.tab);
-    return tab ? title(tab, lead(tab)) : a.title || a.program?.name || "";
+    const tab = tabs.get(a.tab);
+    // Agents sharing a tab each go by their own title; one without a telling title takes its tab's.
+    const own = all.find((p) => p.terminal === a.address);
+    const live = tellingTitle(own ?? a);
+    if (live) return live;
+    return tab ? title(tab, lead(tab, all)) : a.title || a.program?.name || "";
   };
 }
 
